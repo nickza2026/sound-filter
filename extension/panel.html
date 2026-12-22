@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sound Filter • Outdoor PA</title>
+<link rel="stylesheet" href="panel.css">
+<script src="panel.js" defer></script>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M4 17v6m8-13v20m8-26v32m8-23v14m8-10v6"/></svg>Sound Filter</div>
+  <div id="state" role="status">รอเชื่อมต่อ</div>
+</header>
+<section class="transport">
+  <div><small>YOUTUBE &nbsp; / &nbsp; STEREO</small><h1><select id="profile" aria-label="ชุดลำโพง">
+    <option value="pa">กลางแจ้ง · Order 6 + PS-15</option>
+    <option value="desk">ลำโพงเล็ก · โต๊ะทำงาน</option>
+  </select></h1>
+  <p id="notice" aria-live="polite">ลดเสียงที่มิกเซอร์ก่อนเริ่ม แล้วค่อยเพิ่มจนได้ระดับที่ต้องการ</p></div>
+  <div class="buttons"><button id="compare" disabled>เทียบก่อนปรับ</button><button id="run" class="primary">เริ่มกรองเสียง</button></div>
+</section>
+<div class="grid">
+<section>
+  <h2>ลักษณะเบส</h2>
+  <div class="modes" role="group" aria-label="ลักษณะเบส">
+    <button data-mode="auto"><svg viewBox="0 0 72 24"><path d="M1 13H14L20 5L28 20L38 3L46 17L53 10L60 13H71"/></svg>อัตโนมัติ</button>
+    <button data-mode="soft"><svg viewBox="0 0 72 24"><path d="M1 12Q10 -6 19 12T37 12T55 12T73 12"/></svg>นุ่มลึก</button>
+    <button data-mode="punch"><svg viewBox="0 0 72 24"><path d="M1 15H17L22 2L27 22L32 8L37 15H46L51 4L56 20L61 15H71"/></svg>กระแทก</button>
+  </div>
+  <p id="hint"></p>
+  <div class="cut">
+    <div><label><input type="checkbox" id="cutOn"> กรองเสียงต่ำ · Low Cut</label><output id="cutValue"></output></div>
+    <input type="range" min="20" max="150" step="1" id="cut" aria-label="ความถี่ตัดต่ำเป็นเฮิรตซ์">
+    <div><small>20 Hz</small><small>150 Hz</small></div>
+  </div>
+  <div id="sliders"></div>
+  <button id="reset">คืนค่าเริ่มต้น</button>
+</section>
+<section>
+  <h2>ระดับสัญญาณ <small id="rate">dBFS</small></h2>
+  <div id="peaks"></div>
+  <div class="scale"><span>−60</span><span>−45</span><span>−30</span><span>−15</span><span>0</span></div>
+  <h2 class="lined">การปรับเสียง <small>dB</small></h2>
+  <div id="bands"></div>
+  <div class="phase"><span>ความสัมพันธ์เบส L/R</span><output id="phase">—</output></div>
+  <p id="phaseHint">ตรวจจากเสียงในแท็บ ก่อนออกช่องหูฟัง</p>
+</section>
+</div>
+<footer><span>บันทึกค่าแยกตามชุดลำโพงบนเครื่องนี้</span><span>เปิดแท็บนี้ค้างไว้ขณะฟัง • ปิดแท็บเพื่อคืนเสียงให้ Chrome</span></footer>
+</main>
+</body></html>

@@ -1,0 +1,70 @@
+name: Sound Filter Desktop
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test Chrome extension
+        run: node --test
+      - name: Build x64, test audio and UI, verify update package
+        shell: powershell
+        run: .\desktop\package.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-x64
+          path: Sound-Filter-Desktop-*-x64.zip
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+    runs-on: windows-2022
+    timeout-minutes: 5
+    concurrency: desktop-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: desktop-x64
+      - name: Publish each new stable version once
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $repo = $env:GITHUB_REPOSITORY
+          $bundles = @(Get-ChildItem -File -Filter '*.zip')
+          if ($bundles.Count -ne 1 -or $bundles[0].Name -notmatch '^Sound-Filter-Desktop-(\d+\.\d+\.\d+)-x64\.zip$') {
+            throw 'Expected one versioned Windows ZIP'
+          }
+          $version = [version]$Matches[1]
+          $tag = "v$version"
+          $published = gh api "repos/$repo/releases?per_page=100" | ConvertFrom-Json
+          if ($LASTEXITCODE) { throw 'Cannot read releases' }
+          foreach ($entry in $published) {
+            if ($entry.tag_name -eq $tag -and $entry.draft) { throw "Inspect existing draft $tag" }
+            if (!$entry.draft -and !$entry.prerelease -and $entry.tag_name -match '^v(\d+\.\d+\.\d+)$' -and [version]$Matches[1] -ge $version) {
+              Write-Host "Skipping $tag because $($entry.tag_name) is already published"
+              exit 0
+            }
+          }
+          gh release create $tag $bundles[0].FullName --repo $repo --target $env:GITHUB_SHA --latest --title "Sound Filter Desktop $tag" --notes "Windows x64 portable. Extract the ZIP and run SoundFilter.exe."
+          if ($LASTEXITCODE) { throw 'Release failed' }
+          $asset = gh api "repos/$repo/releases/tags/$tag" | ConvertFrom-Json
+          $sha = (Get-FileHash $bundles[0].FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($LASTEXITCODE -or $asset.assets[0].name -ne $bundles[0].Name -or $asset.assets[0].digest -ne "sha256:$sha") {
+            throw 'Published asset verification failed'
+          }

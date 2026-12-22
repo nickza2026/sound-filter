@@ -1,0 +1,8 @@
+/*.zip
+/.vs/
+/node_modules/
+*.user
+*.suo
+*.log
+.env
+.env.*

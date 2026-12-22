@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Sound Filter • Outdoor PA",
+  "version": "0.1.0",
+  "minimum_chrome_version": "109",
+  "description": "ปรับความดังและเบสของแท็บ YouTube ที่เลือก โดยไม่เปลี่ยนเสียง SONAR หรือโปรแกรมอื่น",
+  "permissions": ["activeTab", "tabCapture"],
+  "action": { "default_title": "Sound Filter • เปิดแผงควบคุม YouTube" },
+  "background": { "service_worker": "action.js" }
+}
