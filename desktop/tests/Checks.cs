@@ -23,7 +23,7 @@ class ToneSource: ISampleProvider {
         return n;
     }
 }
-class Checks {
+partial class Checks {
     static int passed=0;
     static void Check(bool pass,string name) {
         if(!pass) throw new Exception(name);
@@ -134,7 +134,37 @@ class Checks {
         listen(9);
         Check(dsp.BassHz>160 && dsp.BassGain<=5.7,"high cut vocal protection "+tag);
     }
+    static void Mixer(int rate){
+        var t=new Tone {Level=0,Trim=0,BassMode=1,SoftHz=69,PunchHz=102};
+        var c=new Controls {Tone=t,Volume=100};
+        foreach(int balance in new[]{0,65}){
+            t.Balance=balance;t.ClarityEnabled=false;
+            double flat=Band(rate,c,3200,.015,.12);
+            t.ClarityEnabled=true;
+            double gain=Band(rate,c,3200,.015,.12)-flat;
+            Check(gain>1.8 && gain<=3.01,"adaptive clarity for dull mix "+rate+" EQ "+balance+" gain "+gain);
+            double bright=Band(rate,c,3200,.12,.03);
+            t.ClarityEnabled=false;
+            Check(Math.Abs(bright-Band(rate,c,3200,.12,.03))<.05,"no extra clarity on bright signal");
+        }
+        t.Balance=0;t.ClarityEnabled=true;t.ClarityHz=3701;
+        c.Compare=true;
+        double dry=Band(rate,c,3701,.015,.12);
+        c.Compare=false;
+        Check(Band(rate,c,3701,.015,.12)-dry>1.8,"clarity frequency and bypass");
+        t.ClarityMax=0;
+        Check(Math.Abs(Band(rate,c,3701,.015,.12)-dry)<.05,"zero clarity ceiling");
+        foreach(int mode in new[]{1,2}){
+            t.SelectMode(mode);int hz=mode==1?69:102;
+            t.Bass=0;double baseline=Band(rate,c,hz,.03,0);t.Bass=6;
+            Check(Math.Abs(Band(rate,c,hz,.03,0)-baseline-6)<.05,"manual center "+hz);
+        }
+        t.WarmthHz=311;t.Bass=0;
+        double neutral=Band(rate,c,311,.03,0);t.Warmth=2;
+        Check(Math.Abs(Band(rate,c,311,.03,0)-neutral-2)<.05,"warmth center");
+    }
     static void UserEq(int rate){
+        Mixer(rate);
         Automatic(rate,false);Automatic(rate,true);
         LiveChanges(rate);
         var c=new Controls {Volume=100};
@@ -287,9 +317,203 @@ class Checks {
             }
         }
     }
+    static void EqAndVocals(int rate){
+        var t=new Tone {Level=0,Trim=0,BassMode=2,CutEnabled=false,ClarityEnabled=false,Balance=100};
+        var c=new Controls {Tone=t,Volume=100};
+        Check(AutoEq.Hz.Length==31 && AutoEq.Hz[0]==20 && AutoEq.Hz[30]==20000,"31 band centers");
+        var data=new float[rate*2];
+        double min=0,max=-20;
+        for(int i=0;i<AutoEq.Hz.Length;i++){
+            double hz=AutoEq.Hz[i];
+            if(i>0 && hz<=AutoEq.Hz[i-1])throw new Exception("frequency order");
+            var dsp=new Dsp(new ToneSource(rate,rate*2,.1,hz),c);
+            dsp.Read(data,0,data.Length);dsp.Read(data,0,data.Length);
+            double power=0;
+            for(int j=rate;j<data.Length;j++)power+=data[j]*data[j];
+            double db=10*Math.Log10(power/rate/.005);
+            if(!(dsp.EqGain(i)<-.25 && dsp.EqGain(i)>=-3.001 && db<-.2 && db>-5))
+                throw new Exception("EQ 31 "+hz+" Hz "+dsp.EqGain(i)+" measured "+db);
+            min=Math.Min(db,min);max=Math.Max(db,max);
+        }
+        Check(true,"31 measured peaks "+rate+" Hz "+min.ToString("F2")+" to "+max.ToString("F2")+" dB");
+        var dip=new Dsp(new ToneSource(rate,rate*2,.1,1600,.1),c);
+        dip.Read(data,0,data.Length);dip.Read(data,0,data.Length);
+        Check(dip.EqGain(18)>0 && dip.EqGain(18)<=2,"31 local dip between 1 and 1.6 kHz "+rate);
+        var source=new ToneSource(rate,rate*5,.15,1000){invertBass=true};
+        var live=new Dsp(source,c);
+        live.Read(data,0,data.Length);
+        Check(live.EqGain(17)<-1,"31 stereo power");
+        c.Compare=true;live.Read(data,0,data.Length);
+        Check(live.EqGain(17)==0,"31 comparison releases gain");
+        c.Compare=false;live.Read(data,0,data.Length);
+        t.Balance=0;live.Read(data,0,data.Length);
+        Check(live.EqGain(17)==0,"31 disabled releases gain");
+        double dry=Band(rate,c,1000,.1,0);
+        t.VocalReduction=60;
+        double partly=Band(rate,c,1000,.1,0)-dry;
+        t.VocalReduction=100;
+        double full=Band(rate,c,1000,.1,0)-dry;
+        double bass=Band(rate,c,75,.1,0)+20;
+        Check(Math.Abs(dry+20)<.01 && partly<-4 && partly>full && full<-12 && Math.Abs(bass)<.65,
+            "vocal center "+rate+" Hz 60% "+partly.ToString("F2")+" dB 100% "+full.ToString("F2")+" dB bass "+bass.ToString("F2")+" dB");
+        live.Read(data,0,data.Length);
+        for(int j=0;j<data.Length;j+=2)
+            if(data[j]!=-data[j+1] || Math.Abs(data[j]-.15*Math.Sin(Math.PI*1000*j/rate))>1e-5)
+                throw new Exception("vocal side changed");
+        c.Compare=true;
+        Check(Math.Abs(Band(rate,c,1000,.1,0)-dry)<.001,"vocal side and comparison");
+        var centered=new Dsp(new ToneSource(rate,rate*2,.1,1000),c);
+        c.Compare=false;centered.Read(data,0,data.Length);
+        t.VocalReduction=0;centered.Read(data,0,data.Length);
+        for(int j=rate;j<data.Length;j+=2)
+            if(Math.Abs(data[j]-.1*Math.Sin(Math.PI*1000*j/rate))>1e-5)throw new Exception("vocal release");
+        Check(true,"vocal zero restores dry mid");
+        t.VocalReduction=100;
+        c.Compare=false;t.Balance=100;t.CutEnabled=true;t.Cut=100;
+        var cut=new Dsp(new ToneSource(rate,rate,.2,50),c);cut.Read(data,0,data.Length);
+        Check(cut.EqGain(4)==0 && Run(rate,c,5,1000,rate*2)>.1,"31 Low Cut and vocal limiter");
+        Check(Run(rate,c,0,0,rate)==0,"31 and vocal silence");
+    }
+    // Exercise the same filter state through brief peaks, overload, threshold
+    // crossings, recovery and a track boundary. The two channels are opposite.
+    static void SmoothHighs(int rate,bool treble){
+        const int frames=128;
+        int band=treble?25:22;
+        int[] hz=treble?new[]{5000,6300,8000,10000}:new[]{2000,2500,3150,4000};
+        var eq=new AutoEq(rate,frames);
+        var tone=new Tone {Balance=100,ClarityEnabled=false};
+        float[] block=new float[2*frames],last=new float[rate*2];
+        int time=0;
+        bool bypass=false;
+        double maxStep=0,maxCutStep=0;
+        Func<double> depth=()=>treble?eq.TrebleCut:eq.UpperCut;
+        Action<double,double,double> feed=(seconds,mid,high)=>{
+            int blocks=(int)Math.Ceiling(seconds*rate/frames);
+            int start=blocks*frames-rate;
+            for(int b=0;b<blocks;b++){
+                double energy=0,prior=eq.GainDb(band),before=depth();
+                for(int i=0;i<frames;i++,time++){
+                    double w=2*Math.PI*time/rate;
+                    double x=mid*(Math.Sin(w*1000)+.7*Math.Sin(w*75));
+                    foreach(int f in hz)x+=high*Math.Sin(w*f);
+                    block[2*i]=(float)x;block[2*i+1]=(float)-x;energy+=x*x;
+                }
+                eq.Process(block,tone,bypass,energy/frames);
+                maxStep=Math.Max(maxStep,Math.Abs(eq.GainDb(band)-prior));
+                maxCutStep=Math.Max(maxCutStep,Math.Abs(depth()-before));
+                for(int i=0;i<frames;i++){
+                    if(block[2*i]!=-block[2*i+1])throw new Exception("stereo image");
+                    int j=b*frames+i-start;
+                    if(j>=0 && start>=0) last[2*j]=block[2*i];
+                }
+            }
+        };
+        string tag="smooth highs "+rate+" "+AutoEq.Hz[band]+" Hz ";
+        feed(.6,.06,.01);feed(.07,.06,.11);feed(.65,.06,.01);
+        Check(depth()==0,tag+"short burst ignored");
+        feed(3,.04,.075);
+        double actual=20*Math.Log10(Component(last,rate,(int)AutoEq.Hz[band])/.075);
+        double full=depth();
+        Check(full>1.25 && full<=1.6 && actual< -1.3 && actual> -4 && (treble?eq.UpperCut:eq.TrebleCut)<.1,
+            tag+"sustained "+actual.ToString("F2")+" dB");
+        Check(maxStep<.025 && maxCutStep<.09,tag+"max band step "+maxStep.ToString("F4")+" dB");
+        feed(.38,.06,.01);
+        Check(Math.Abs(depth()-full)<.01,tag+"holds through a brief gap");
+        double prev=depth();
+        for(int i=0;i<26;i++){
+            feed(.10,.06,i%2==0?.029:.038);
+            if(depth()>prev+.001 || prev-depth()>.10)throw new Exception(tag+"threshold flutter");
+            prev=depth();
+        }
+        Check(prev>0 && prev<full-.3,tag+"gradual recovery");
+        feed(1,0,0);feed(.55,0,.0001);
+        Check(depth()==0,tag+"silence and noise floor");
+        feed(1.2,.04,.075);bypass=true;feed(.5,.04,.075);
+        Check(depth()==0 && eq.GainDb(band)==0,tag+"compare");
+        bypass=false;feed(1,.04,.075);tone.Balance=0;feed(.5,.04,.075);
+        Check(depth()==0 && eq.GainDb(band)==0,tag+"zero strength");
+        tone.Balance=50;
+        feed(3,.04,.075);
+        double half=20*Math.Log10(Component(last,rate,(int)AutoEq.Hz[band])/.075);
+        Check(half<-.65 && half>actual && Math.Abs(half-actual*.5)<.25,tag+"50% measured "+half.ToString("F2")+" dB");
+        // Keep crossing the entry threshold, then measure the actual ramped band
+        // at each 100 ms boundary rather than only checking the detector state.
+        double gain=eq.GainDb(band),travel=0;
+        for(int i=0;i<40;i++){
+            feed(.1,.06,i%2==0?.029:.038);
+            double current=eq.GainDb(band);
+            travel+=Math.Abs(current-gain);
+            if(Math.Abs(current-gain)>.10)throw new Exception(tag+"abrupt recovery");
+            gain=current;
+        }
+        Check(travel<1.1,tag+"threshold gain travel "+travel.ToString("F3")+" dB over 4 s");
+    }
+    static void ClarityAfterTreble(int rate){
+        var c=new Controls {Volume=100,Tone=new Tone {Balance=50,Level=0,Trim=0,BassMode=1,
+            ClarityEnabled=true,ClarityHz=3200,ClarityMax=4}};
+        var source=new ToneSource(rate,rate*15,.23,10000,.05);
+        var dsp=new Dsp(source,c);
+        var block=new float[256];
+        for(int n=0;n<rate*4;n+=128)dsp.Read(block,0,block.Length);
+        Check(dsp.ClarityGain<.1,"smooth highs hold clarity on bright mix "+rate);
+        source.freq=3200;source.volume=.00625;
+        double previous=dsp.ClarityGain,step=0,reverse=0;
+        for(int n=0;n<rate*9;n+=128){
+            dsp.Read(block,0,block.Length);
+            step=Math.Max(step,Math.Abs(dsp.ClarityGain-previous));
+            reverse+=Math.Max(0,previous-dsp.ClarityGain);
+            previous=dsp.ClarityGain;
+            if(n<rate*.4 && previous>.12)throw new Exception("early clarity return "+previous);
+        }
+        Check(previous>2.4 && step<.02 && reverse<.1,
+            "smooth highs clarity restored "+rate+" gain "+previous.ToString("F2")+" max step "+step.ToString("F4"));
+    }
+    static void MovieAudio(int rate){
+        foreach(bool live in new[]{false,true}){
+            var c=new Controls {Volume=100,Tone=new Tone {RhythmEnabled=true,Trim=-18,Cut=150,Balance=100,VocalReduction=100}};
+            const int frames=413;
+            var raw=new ToneSource(rate,frames,.94,70,.03){invertBass=true};
+            var dsp=new Dsp(new ToneSource(rate,frames,.94,70,.03){invertBass=true},c,live,true);
+            var reference=new float[512];var received=new float[512];
+            int total=0;
+            foreach(int volume in new[]{100,50,0}){
+                c.Volume=volume;
+                int n=raw.Read(reference,0,400);
+                if(dsp.Read(received,4,400)!=n)throw new Exception("movie read length");
+                for(int i=0;i<n;i++)
+                    if(Math.Abs(received[4+i]-reference[i]*volume*volume/10000.0)>1e-6)
+                        throw new Exception("movie modified signal or inserted delay");
+                total+=n;
+            }
+            Check(total==frames*2 && dsp.Read(received,0,128)==0 && !dsp.LiveDelay && dsp.Reduction==0 && dsp.EqGain(4)==0,
+                "movie original samples and volume without lookahead "+rate+(live?" manual":" file"));
+        }
+    }
     static int RunChecks(string[] args) {
+        if(args.Length==2 && args[0]=="--benchmark-eq"){
+            if(args[1]=="off")return BenchmarkRhythm(true,0,0);
+            if(args[1]=="on")return BenchmarkRhythm(true);
+            if(args[1]=="vocal")return BenchmarkRhythm(true,60);
+            throw new ArgumentException("off | on | vocal");
+        }
+        if(args.Length==2 && args[0]=="--benchmark-rhythm" && (args[1]=="on" || args[1]=="off"))
+            return BenchmarkRhythm(args[1]=="on");
         Routing();
+        FileCheck(Playback.SampleName);
+        var serializer=new System.Xml.Serialization.XmlSerializer(typeof(Tone));
+        var old=(Tone)serializer.Deserialize(new StringReader("<Tone><Bass>2</Bass></Tone>"));
+        old.Validate();old.SelectMode(2);old.Bass=9;old.PunchHz=93;old.SelectMode(1);
+        Check(old.ClarityEnabled && old.Bass==2 && old.BassCenter(0)==55 && old.VocalReduction==0,"legacy defaults");
+        old.VocalReduction=60;
+        var xml=new StringWriter();serializer.Serialize(xml,old);
+        var restored=(Tone)serializer.Deserialize(new StringReader(xml.ToString()));
+        restored.SelectMode(2);
+        Check(restored.Bass==9 && restored.BassCenter(0)==93 && restored.VocalReduction==60,"mixer XML round trip");
         foreach(int rate in new[]{44100,48000}){
+            SmoothHighs(rate,false);SmoothHighs(rate,true);ClarityAfterTreble(rate);
+            MovieAudio(rate);
+            EqAndVocals(rate);
+            RhythmChecks(rate);
             UserEq(rate);
             var c=new Controls {Volume=100};
             c.Tone.Trim=0;

@@ -23,7 +23,37 @@ namespace SoundFilter {
         public Playback(Controls controls,Action<Playback,Exception> ended,Action<string> report) {
             this.controls=controls; this.ended=ended;this.report=report;
         }
+        public const string SampleName="เพลงตัวอย่าง · Sound Filter.wav";
+        // A short, deliberately mellow instrumental for A/B listening, generated only on request.
+        static WaveStream Sample(){
+            const int rate=44100,beat=26460;
+            var pcm=new byte[beat*32*2];
+            int[] melody={69,72,76,74,71,67,62,65,64,67,71,74,72,69,67,64};
+            int[] roots={38,31,36,33};
+            var random=new Random(17);
+            double smooth=0;
+            for(int k=0;k<32;k++){
+                double pitch=440*Math.Pow(2,(melody[k%16]-69)/12.0);
+                double bass=440*Math.Pow(2,(roots[k%16/4]-69)/12.0);
+                for(int j=0;j<beat;j++){
+                    double t=j/(double)rate,w=2*Math.PI*t,phase=w*pitch;
+                    double lead=Math.Sin(phase)+.4*Math.Sin(2*phase)+.22*Math.Sin(5*phase)+.16*Math.Sin(6*phase);
+                    double x=.13*lead*Math.Exp(-5*t)+.18*Math.Sin(w*bass)*Math.Exp(-4*t);
+                    x+=(k%2==0?.25*Math.Sin(w*58):.11*(random.NextDouble()*2-1))*Math.Exp(-20*t);
+                    smooth+=.22*(x-smooth);
+                    int n=(k*beat+j)*2;
+                    short value=(short)(smooth*32767*Math.Min(1,Math.Min(j,beat-j)/180.0));
+                    pcm[n]=(byte)value;pcm[n+1]=(byte)(value>>8);
+                }
+            }
+            return new RawSourceWaveStream(new MemoryStream(pcm),new WaveFormat(rate,16,1));
+        }
         public static ISampleProvider Decode(string path,double seconds,out WaveStream file) {
+            if(path==SampleName){
+                file=Sample();
+                if(seconds>0)file.CurrentTime=TimeSpan.FromSeconds(seconds);
+                return Stereo(file);
+            }
             if(!File.Exists(path)) throw new IOException("ไม่พบไฟล์ ตรวจสอบแฟลชไดรฟ์");
             switch(Path.GetExtension(path).ToLowerInvariant()){
                 case ".wav":file=new WaveFileReader(path);break;
@@ -41,7 +71,7 @@ namespace SoundFilter {
             if(rate!=44100 && rate!=48000) samples=new WdlResamplingSampleProvider(samples,48000);
             return samples;
         }
-        public void Start(string path,AudioDevice speakers,AudioDevice source,double seconds,bool paused) {
+        public void Start(string path,AudioDevice speakers,AudioDevice source,double seconds,bool paused,bool direct=false) {
             ISampleProvider input;
             if(path!=null) {
                 input=Decode(path,seconds,out file);
@@ -63,7 +93,7 @@ namespace SoundFilter {
                 };
                 input=Stereo(ring);
             }
-            Processor=new Dsp(input,controls);
+            Processor=new Dsp(input,controls,Live,direct);
             var device=speakers.Resolve(false);
             if(Live && IsCable(device.Name))throw new IOException("เลือกช่องลำโพงจริงเพื่อป้องกันเสียงวน");
             output=new WaveOutEvent {DeviceNumber=device.Index,DesiredLatency=Live?90:140,NumberOfBuffers=3};
