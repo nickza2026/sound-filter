@@ -30,13 +30,21 @@
  <SolidColorBrush x:Key="Mint" Color="#70EDC1"/>
  <SolidColorBrush x:Key="Faint" Color="#A4B6C7"/>
  <Style TargetType="TextBlock"><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style>
- <Style TargetType="Button">
+ <Style x:Key="FocusRing" TargetType="Control">
+  <Setter Property="Template"><Setter.Value><ControlTemplate>
+   <Border Margin="-2" BorderBrush="#FFE29F" BorderThickness="2" CornerRadius="8"/>
+  </ControlTemplate></Setter.Value></Setter>
+ </Style>
+ <Style TargetType="Button"><Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
   <Setter Property="Background" Value="#233140"/><Setter Property="BorderBrush" Value="#344453"/><Setter Property="Foreground" Value="#E5EFF9"/>
   <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="12,6"/>
   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
    <Border Name="Bg" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="{TemplateBinding Padding}">
-   <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
-   <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bg" Property="BorderBrush" Value="#70EDC1"/></Trigger>
+   <Grid>
+    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    <Border Name="Selected" Width="17" Height="2" Background="#70EDC1" VerticalAlignment="Bottom" Margin="0,0,0,-4" Visibility="Collapsed"/>
+   </Grid></Border>
+   <ControlTemplate.Triggers><Trigger Property="Tag" Value="selected"><Setter TargetName="Selected" Property="Visibility" Value="Visible"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bg" Property="BorderBrush" Value="#70EDC1"/></Trigger>
    <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bg" Property="Opacity" Value=".64"/></Trigger>
    <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Bg" Property="Opacity" Value=".42"/></Trigger></ControlTemplate.Triggers>
   </ControlTemplate></Setter.Value></Setter>
@@ -44,157 +52,210 @@
  <Style x:Key="Panel" TargetType="Border"><Setter Property="Background" Value="#151F29"/><Setter Property="BorderBrush" Value="#263542"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="14"/><Setter Property="Padding" Value="16"/></Style>
  <Style x:Key="Sub" TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource Faint}"/><Setter Property="FontSize" Value="13"/></Style>
  <Style x:Key="Head" TargetType="TextBlock"><Setter Property="FontSize" Value="17"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
- <Style TargetType="CheckBox"><Setter Property="Foreground" Value="#E8F1FA"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+ <Style TargetType="CheckBox"><Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/><Setter Property="Foreground" Value="#E8F1FA"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
  <Style x:Key="Rail" TargetType="RepeatButton"><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RepeatButton"><Border Height="5" Background="{TemplateBinding Background}" CornerRadius="3"/></ControlTemplate></Setter.Value></Setter></Style>
- <Style TargetType="Slider">
+ <Style TargetType="Slider"><Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
   <Setter Property="Height" Value="24"/><Setter Property="IsMoveToPointEnabled" Value="True"/><Setter Property="Cursor" Value="Hand"/>
   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Slider">
    <Grid Background="Transparent"><Track Name="PART_Track" VerticalAlignment="Center">
     <Track.DecreaseRepeatButton><RepeatButton Style="{StaticResource Rail}" Background="#67DDB5" Command="Slider.DecreaseLarge"/></Track.DecreaseRepeatButton>
-    <Track.IncreaseRepeatButton><RepeatButton Style="{StaticResource Rail}" Background="#384857" Command="Slider.IncreaseLarge"/></Track.IncreaseRepeatButton>
+    <Track.IncreaseRepeatButton><RepeatButton Style="{StaticResource Rail}" Background="#657D91" Command="Slider.IncreaseLarge"/></Track.IncreaseRepeatButton>
     <Track.Thumb><Thumb Width="13" Height="13"><Thumb.Template><ControlTemplate TargetType="Thumb"><Ellipse Fill="#DBFFF3"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
    </Track></Grid>
   </ControlTemplate></Setter.Value></Setter>
  </Style>
- <Style TargetType="ComboBox"><Setter Property="Padding" Value="7,4"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="MinHeight" Value="30"/>
+ <Style TargetType="ComboBox"><Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/><Setter Property="Padding" Value="7,4"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="MinHeight" Value="30"/>
  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox">
  <Grid><ToggleButton IsChecked="{Binding IsDropDownOpen,RelativeSource={RelativeSource TemplatedParent},Mode=TwoWay}" Focusable="False" ClickMode="Press">
- <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border CornerRadius="7" BorderBrush="#364857" BorderThickness="1" Background="#1B2935"/></ControlTemplate></ToggleButton.Template></ToggleButton>
- <TextBlock Text="{Binding SelectedItem,RelativeSource={RelativeSource TemplatedParent}}" Foreground="#E4EFF8" IsHitTestVisible="False" Margin="10,0,26,0"/>
- <TextBlock Text="⌄" FontSize="17" Foreground="#70EDC1" IsHitTestVisible="False" HorizontalAlignment="Right" Margin="0,0,9,4"/>
+ <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border CornerRadius="7" BorderBrush="#627D90" BorderThickness="1" Background="#1B2935"/></ControlTemplate></ToggleButton.Template></ToggleButton>
+ <TextBlock Text="{Binding SelectedItem,RelativeSource={RelativeSource TemplatedParent}}" VerticalAlignment="Center" TextAlignment="Left" Foreground="#E4EFF8" IsHitTestVisible="False" Margin="10,0,26,0"/>
+ <Path Data="M0,0 L5,5 10,0" Stroke="#83EAD2" StrokeThickness="1.6" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,12,0" IsHitTestVisible="False"/>
  <Popup Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False">
- <Border Background="#EBF1F7" Padding="3" CornerRadius="6" MinWidth="{Binding ActualWidth,RelativeSource={RelativeSource TemplatedParent}}"><ScrollViewer MaxHeight="260"><ItemsPresenter/></ScrollViewer></Border></Popup></Grid>
+ <Border Background="#192632" BorderBrush="#597185" BorderThickness="1" Padding="3" CornerRadius="6" Width="{Binding ActualWidth,RelativeSource={RelativeSource TemplatedParent}}"><ScrollViewer MaxHeight="260"><ItemsPresenter/></ScrollViewer></Border></Popup></Grid>
  </ControlTemplate></Setter.Value></Setter></Style>
+<Style TargetType="ComboBoxItem">
+ <Setter Property="Foreground" Value="#F3F7FA"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem">
+ <Border Name="Option" Padding="8,6" CornerRadius="5"><TextBlock Text="{Binding Content,RelativeSource={RelativeSource TemplatedParent}}" ToolTip="{Binding Content,RelativeSource={RelativeSource TemplatedParent}}"/></Border>
+ <ControlTemplate.Triggers>
+ <Trigger Property="IsSelected" Value="True"><Setter TargetName="Option" Property="Background" Value="#22564C"/></Trigger>
+ <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Option" Property="Background" Value="#39556B"/></Trigger>
+ </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
 </Window.Resources>
-<Border Name="Viewport"><Grid Name="Surface"><Grid Margin="18,10,18,10">
-<Grid.RowDefinitions><RowDefinition Height="48"/><RowDefinition Height="54"/><RowDefinition Height="*"/><RowDefinition Height="34"/></Grid.RowDefinitions>
+<Border Name="Viewport" Background="#0C1117"><Grid Name="Surface"><Grid Margin="18,10,18,10">
+<Grid.RowDefinitions><RowDefinition Height="48"/><RowDefinition Height="66"/><RowDefinition Height="*"/><RowDefinition Height="34"/></Grid.RowDefinitions>
 <DockPanel>
- <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+ <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
   <Button Name="Easy" Content="ใช้ง่าย" Margin="0,0,5,0"/><Button Name="Advanced" Content="ละเอียด"/>
-  <Button Name="Sonar" Content="หยุดเพื่อใช้ SONAR" Margin="16,0,0,0" Foreground="#FFC18B" Background="#382C27" BorderBrush="#674736"/>
+  <Button Name="Movie" Content="ดูหนัง · ปิดกรอง" Margin="12,0,0,0" Padding="9,5" ToolTip="ปิดการประมวลผลเสียง พักวิดีโอก่อนสลับ เพราะเสียงอาจดังขึ้น"/>
+  <Button Name="Sonar" Content="หยุดเพื่อใช้ SONAR" ToolTip="หยุดเล่นและคืนทางเสียงก่อนใช้ SONAR" Margin="16,0,0,0" Foreground="#FFC18B" Background="#382C27" BorderBrush="#674736"/>
  </StackPanel>
  <StackPanel Orientation="Horizontal"><Image Name="BrandMark" Source="{StaticResource AppLogo}" Width="40" Height="40" VerticalAlignment="Center" AutomationProperties.Name="Sound Filter"/>
  <TextBlock Text="Sound Filter" FontSize="24" FontWeight="Bold" Margin="12,0,12,0"/><TextBlock Name="VersionLabel" VerticalAlignment="Center" Style="{StaticResource Sub}"/>
+ <Button Name="Sample" Content="♫  เพลงตัวอย่าง" Padding="9,4" Margin="12,0,0,0" ToolTip="เล่นเพลงสังเคราะห์เพื่อทดสอบระบบเสียง"/>
  <Button Name="UpdateApp" Content="ตรวจอัปเดต" Padding="9,4" Margin="12,0,0,0" VerticalAlignment="Center" ToolTip="ตรวจสอบรุ่นใหม่จาก GitHub Releases"/></StackPanel>
 </DockPanel>
-<Grid Grid.Row="1" Margin="0,8,0,10">
-<Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="275"/><ColumnDefinition Width="42"/></Grid.ColumnDefinitions>
-<Button Name="Files" Content="ไฟล์เพลง / วิดีโอ"/><Button Name="Live" Grid.Column="1" Margin="5,0,0,0" Content="YouTube · Live"/>
-<TextBlock Grid.Column="3" Style="{StaticResource Sub}" Text="เสียงออก" Margin="0,0,10,0"/>
-<ComboBox Name="Outputs" Grid.Column="4"/><Button Name="Refresh" Grid.Column="5" Margin="6,0,0,0" Content="↻" Padding="0" FontSize="19" ToolTip="ค้นหาอุปกรณ์เสียงใหม่"/>
+<Grid Grid.Row="1" Margin="0,4,0,9">
+<Grid.ColumnDefinitions><ColumnDefinition Width="325"/><ColumnDefinition Width="*"/><ColumnDefinition Width="1.25*"/><ColumnDefinition Width="1.15*"/></Grid.ColumnDefinitions>
+<StackPanel Margin="0,0,12,0"><TextBlock Text="แหล่งเสียง" Style="{StaticResource Sub}"/>
+<UniformGrid Rows="1" Height="34"><Button Name="Live" Content="YouTube" Padding="2"/><Button Name="Files" Content="ไฟล์ / USB" Margin="4,0" Padding="2"/><Button Name="Other" Content="แอปอื่น · Live" Padding="2"/></UniformGrid></StackPanel>
+<StackPanel Grid.Column="1" Margin="0,0,12,0"><TextBlock Text="เบราว์เซอร์ / Live" Style="{StaticResource Sub}"/>
+<ComboBox Name="Browser" Height="34" AutomationProperties.Name="เบราว์เซอร์ที่เล่นเพลง"/></StackPanel>
+<StackPanel Grid.Column="2" Margin="0,0,12,0"><TextBlock Text="ลำโพง / เสียงออก" Style="{StaticResource Sub}"/>
+<DockPanel Height="34"><Button Name="Refresh" DockPanel.Dock="Right" AutomationProperties.Name="ค้นหาอุปกรณ์เสียงใหม่" Content="↻" Width="36" Padding="0" FontSize="18" Margin="4,0,0,0"/>
+<Grid><ComboBox Name="Outputs" AutomationProperties.Name="ลำโพงหรือช่องเสียงออก"/>
+<Border Name="MissingOutput" Visibility="Collapsed" IsHitTestVisible="False" BorderBrush="#FFC18B" BorderThickness="1" CornerRadius="7">
+ <TextBlock Text="เลือกลำโพง" Foreground="#FFC18B" Margin="9,0" VerticalAlignment="Center"/>
+</Border></Grid></DockPanel></StackPanel>
+<StackPanel Grid.Column="3"><TextBlock Text="ชุดลำโพง" Style="{StaticResource Sub}"/><ComboBox Name="Profile" Height="34" AutomationProperties.Name="ชุดลำโพง"/></StackPanel>
 </Grid>
 <Grid Grid.Row="2">
-<Grid.ColumnDefinitions><ColumnDefinition Name="Left" Width="258"/><ColumnDefinition Width="*"/><ColumnDefinition Name="Right" Width="296"/></Grid.ColumnDefinitions>
-<Border Name="Library" Style="{StaticResource Panel}" Margin="0,0,10,0" Padding="13">
+<Grid.ColumnDefinitions><ColumnDefinition Name="Left" Width="325"/><ColumnDefinition Name="Right" Width="*"/></Grid.ColumnDefinitions>
+<Grid Margin="0,0,10,0"><Grid.RowDefinitions><RowDefinition Name="TopRow" Height="225"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+<Border Name="Library" Style="{StaticResource Panel}" Margin="0,0,0,6" Padding="9">
 <DockPanel Name="QueuePane">
  <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10"><TextBlock Name="Total" DockPanel.Dock="Right" Foreground="{StaticResource Mint}"/><TextBlock Text="คิวเพลง" Style="{StaticResource Head}"/></DockPanel>
  <UniformGrid DockPanel.Dock="Top" Rows="1" Margin="0,0,0,8"><Button Name="Add" Content="＋ เพิ่มไฟล์" Padding="3,6" Margin="0,0,5,0"/><Button Name="Folder" Content="โฟลเดอร์ / USB" Padding="2,6"/></UniformGrid>
  <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
- <TextBox Name="Search" Background="#0F1821" Foreground="White" BorderBrush="#364856" Padding="8,5" ToolTip="ค้นหาในคิว" CaretBrush="White"/>
- <TextBlock Name="SearchHint" Text="ค้นหาในคิวเพลง" Margin="10,0,0,0" IsHitTestVisible="False" Style="{StaticResource Sub}"/>
+ <TextBox Name="Search" AutomationProperties.Name="ค้นหาในคิวเพลง" Background="#0F1821" Foreground="White" BorderBrush="#627D90" Padding="8,5" ToolTip="ค้นหาในคิว" CaretBrush="White"/>
+ <TextBlock Name="SearchHint" VerticalAlignment="Center" Text="ค้นหาในคิวเพลง" Margin="10,0,0,0" IsHitTestVisible="False" Style="{StaticResource Sub}"/>
  </Grid>
- <UniformGrid DockPanel.Dock="Bottom" Rows="1" Margin="0,9,0,0"><Button Name="Up" Content="↑" Padding="0,4" ToolTip="เลื่อนขึ้น"/><Button Name="Down" Content="↓" Padding="0,4" ToolTip="เลื่อนลง"/><Button Name="Remove" Content="ลบ" Padding="0,4"/><Button Name="Clear" Content="ล้างคิว" Padding="0,4"/></UniformGrid>
- <TextBlock DockPanel.Dock="Bottom" Name="QueueHint" Text="ลากไฟล์มาวาง • ดับเบิลคลิกเพื่อเล่น" Margin="0,8,0,0" Style="{StaticResource Sub}"/>
- <ListBox Name="Queue" Background="Transparent" BorderThickness="0" Foreground="#E0EAF4" ScrollViewer.HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
- <ListBox.ItemTemplate><DataTemplate><StackPanel Margin="5,6"><TextBlock Text="{Binding Title}" FontWeight="SemiBold" ToolTip="{Binding PathName}"/><TextBlock Text="{Binding Kind}" FontSize="11" Foreground="#7690A7"/></StackPanel></DataTemplate></ListBox.ItemTemplate>
+ <UniformGrid DockPanel.Dock="Bottom" Rows="1" Margin="0,9,0,0"><Button Name="Up" AutomationProperties.Name="เลื่อนเพลงขึ้น" Content="↑" Padding="0,4" ToolTip="เลื่อนขึ้น"/><Button Name="Down" AutomationProperties.Name="เลื่อนเพลงลง" Content="↓" Padding="0,4" ToolTip="เลื่อนลง"/><Button Name="Remove" AutomationProperties.Name="นำเพลงออกจากคิว" Content="ลบ" Padding="0,4"/><Button Name="Clear" Content="ล้างคิว" Padding="0,4"/></UniformGrid>
+ <TextBlock DockPanel.Dock="Bottom" Name="QueueHint" Text="ดับเบิลคลิกหรือกด Enter เพื่อเล่น" Margin="0,2,0,0" Style="{StaticResource Sub}"/>
+ <Grid>
+ <TextBlock Name="EmptyQueue" Text="ลากไฟล์เพลงมาวางที่นี่" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource Faint}" IsHitTestVisible="False"/>
+ <ListBox Name="Queue" AutomationProperties.Name="คิวเพลง" Background="Transparent" BorderThickness="0" Foreground="#E0EAF4" ScrollViewer.HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+ <ListBox.ItemTemplate><DataTemplate><StackPanel Margin="5,6"><TextBlock Text="{Binding Title}" FontWeight="SemiBold" ToolTip="{Binding PathName}"/><TextBlock Text="{Binding Kind}" FontSize="11" Foreground="#B5C9DC"/></StackPanel></DataTemplate></ListBox.ItemTemplate>
  <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><Border Name="Row" CornerRadius="6" Padding="3" Margin="0,1"><ContentPresenter/></Border>
  <ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="#235045"/><Setter Property="Foreground" Value="#95FFDB"/></Trigger>
  <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#294052"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style></ListBox.ItemContainerStyle>
- </ListBox>
+ </ListBox></Grid>
 </DockPanel>
 </Border>
-<Border Name="LivePane" Style="{StaticResource Panel}" Margin="0,0,10,0" Visibility="Collapsed">
-<Viewbox Stretch="Uniform" StretchDirection="DownOnly" VerticalAlignment="Top"><StackPanel Width="214">
-<TextBlock Text="เชื่อมต่อ YouTube" Style="{StaticResource Head}"/>
-<TextBlock Text="เบราว์เซอร์" Margin="0,12,0,6" Style="{StaticResource Sub}"/>
-<ComboBox Name="Browser"/>
-<TextBlock Name="LiveHelp" TextWrapping="Wrap" Margin="0,8,0,8" LineHeight="20"/>
-<TextBlock Text="อินพุต VB-CABLE" Margin="0,0,0,7" Style="{StaticResource Sub}"/><ComboBox Name="Inputs"/>
-<TextBlock Text="พักเพลงก่อนหยุดรับเสียง เสียงทางตรงอาจดังขึ้น" Foreground="#FFC18B" TextWrapping="Wrap" Margin="0,10,0,6"/>
-<TextBlock Text="ปิดส่วนขยายเดิมเพื่อเลี่ยงการกรองซ้ำ" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
-</StackPanel></Viewbox>
-</Border>
-<Border Grid.Column="1" Style="{StaticResource Panel}" Padding="15">
+<Border Name="LivePane" Style="{StaticResource Panel}" Margin="0,0,0,6" Visibility="Collapsed" Padding="12">
+<StackPanel>
+<TextBlock Name="LiveTitle" Text="รับเสียงจากแอป" Style="{StaticResource Head}"/>
+<TextBlock Name="LiveHelp" TextWrapping="Wrap" Margin="0,4,0,5" LineHeight="19" Foreground="#C4D4E1"/>
+<StackPanel Name="SourceOptions"><ComboBox Name="Inputs" AutomationProperties.Name="ช่องรับเสียง VB-CABLE"/></StackPanel>
+<TextBlock Name="CableSummary" Foreground="{StaticResource Mint}" Text="✓  พบ VB-CABLE แล้ว"/>
+<TextBlock Name="ExtensionHint" Text="ปิดส่วนขยาย Sound Filter ก่อน เพื่อไม่ให้กรองเสียงซ้ำ" TextWrapping="Wrap" Foreground="{StaticResource Faint}" Margin="0,5,0,0" FontSize="12"/>
+</StackPanel></Border>
+<Border Grid.Row="1" Style="{StaticResource Panel}" Padding="9">
 <Grid><Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 <Border Background="#0C161D" CornerRadius="10" ClipToBounds="True">
-<Grid Name="Stage"><Grid Name="Artwork">
+<Grid Name="Stage"><Viewbox Margin="2" StretchDirection="DownOnly"><Grid Name="Artwork" Width="280">
  <Grid.Background><RadialGradientBrush RadiusX=".8" RadiusY=".85"><GradientStop Color="#21514D" Offset="0"/><GradientStop Color="#0B171F" Offset="1"/></RadialGradientBrush></Grid.Background>
- <StackPanel Margin="18,4" VerticalAlignment="Center">
-  <StackPanel Name="BassReadout" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,12">
+ <StackPanel Name="ReadyPanel" Margin="12,4" VerticalAlignment="Center">
+  <Path Name="ReadyIcon" Stroke="{StaticResource Mint}" StrokeThickness="4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" Data="M2,14 V22 M12,8 V28 M22,2 V34 M32,11 V25 M42,15 V21"/>
+  <TextBlock Name="ReadyTitle" Margin="0,12,0,3" FontSize="21" FontWeight="SemiBold" TextAlignment="Center"/>
+  <TextBlock Name="ReadyHelp" Margin="6,0" Foreground="#C7DCE0" TextWrapping="Wrap" TextAlignment="Center" LineHeight="21"/>
+ </StackPanel>
+ <StackPanel Name="Readings" Margin="18,4" VerticalAlignment="Center">
+  <TextBlock Name="GainLabel" Text="เบสที่ปรับตอนนี้" HorizontalAlignment="Center" Foreground="#B1D5D2" FontSize="13"/>
+  <StackPanel Name="BassReadout" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,6">
    <TextBlock Name="BassGain" ToolTip="เกนของตัวปรับเบสก่อนลิมิตเตอร์" Foreground="{StaticResource Mint}" FontSize="28" FontWeight="SemiBold" VerticalAlignment="Center"/>
    <TextBlock Name="BassVoice" Foreground="#D0E6E5" Margin="12,0,0,0" VerticalAlignment="Center"/>
   </StackPanel>
-  <DockPanel><TextBlock DockPanel.Dock="Right" Style="{StaticResource Sub}" Text="PEAK  /  dBFS"/>
+  <DockPanel><TextBlock DockPanel.Dock="Right" Style="{StaticResource Sub}" Name="MeterUnits" Text="PEAK  /  dBFS"/>
    <TextBlock Name="SignalTitle" Text="รอสัญญาณ" FontWeight="SemiBold" Foreground="{StaticResource Mint}"/>
   </DockPanel>
   <StackPanel Name="Meters" Margin="0,3,0,10"/>
-  <Border BorderBrush="#385353" BorderThickness="0,1,0,0" Padding="0,9,0,0">
+  <Border Name="MeterDetails" BorderBrush="#385353" BorderThickness="0,1,0,0" Padding="0,9,0,0">
    <DockPanel><TextBlock Name="Limiter" ToolTip="ระดับที่ลิมิตเตอร์ลดลงเพื่อคุมยอดสัญญาณ" DockPanel.Dock="Right" Foreground="#FFC189" Text="Limiter   0.0 dB"/>
    <TextBlock Name="LevelReading" Text="ปรับดัง   —" ToolTip="ระดับที่ระบบปรับความดังให้เพลงนี้" Foreground="#C3DFDB"/></DockPanel>
   </Border>
  </StackPanel>
  </Grid>
- <Grid Name="VideoHost" Background="Black" Visibility="Collapsed"/>
+ </Viewbox><Grid Name="VideoHost" Background="Black" Visibility="Collapsed"/>
  <Button Name="Expand" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="8" Content="ขยายภาพ" Visibility="Collapsed" Background="#AA152331"/>
 </Grid></Border>
 <StackPanel Grid.Row="1">
-<TextBlock Name="Track" Text="พร้อมเล่นเพลง" FontSize="20" FontWeight="SemiBold" TextAlignment="Center" Margin="0,10,0,0"/>
+<TextBlock Name="Track" Text="พร้อมเล่นเพลง" FontSize="16" FontWeight="SemiBold" TextAlignment="Center" Margin="0,3,0,0"/>
 <TextBlock Name="Detail" Text="MP3   •   WAV   •   FLAC   •   MP4" TextAlignment="Center" Style="{StaticResource Sub}" Margin="0,1,0,4"/>
 <TextBlock Name="VideoLevels" Visibility="Collapsed" TextAlignment="Center" Style="{StaticResource Sub}" Margin="0,1,0,4"/>
 <Grid Name="TimeBar"><Grid.ColumnDefinitions><ColumnDefinition Width="50"/><ColumnDefinition Width="*"/><ColumnDefinition Width="50"/></Grid.ColumnDefinitions>
-<TextBlock Name="Elapsed" Style="{StaticResource Sub}" Text="0:00"/><Slider Name="Seek" Grid.Column="1" Maximum="1" IsEnabled="False"/><TextBlock Grid.Column="2" Name="Duration" TextAlignment="Right" Style="{StaticResource Sub}" Text="0:00"/></Grid>
-<StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,7">
-<Button Name="Prev" Content="|◀" ToolTip="ก่อนหน้า" Padding="10,7"/><Button Name="Play" Content="▶  เล่น" MinWidth="104" Background="{StaticResource Mint}" Foreground="#09251F" Padding="12,10" Margin="6,0"/>
-<Button Name="Next" Content="▶|" ToolTip="ถัดไป" Padding="10,7"/><Button Name="Stop" Content="■" Margin="6,0,0,0" ToolTip="หยุด"/>
+<TextBlock Name="Elapsed" Style="{StaticResource Sub}" Text="0:00"/><Slider Name="Seek" AutomationProperties.Name="ตำแหน่งเพลงเป็นวินาที" ToolTip="ใช้ลูกศรเลื่อนทีละ 5 วินาที" SmallChange="5" LargeChange="15" Grid.Column="1" Maximum="1" IsEnabled="False"/><TextBlock Grid.Column="2" Name="Duration" TextAlignment="Right" Style="{StaticResource Sub}" Text="0:00"/></Grid>
+<TextBlock Name="StopWarning" Text="พักเพลงก่อนหยุดรับเสียง • เสียงอาจดังขึ้น" FontSize="13" TextAlignment="Center" Foreground="#FFC18B" Visibility="Collapsed"/>
+<StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4">
+<Button Name="Prev" AutomationProperties.Name="เพลงก่อนหน้า" Content="|◀" ToolTip="ก่อนหน้า" Padding="10,7"/><Button Name="Play" Content="▶  เล่น" MinWidth="104" Background="{StaticResource Mint}" Foreground="#09251F" Padding="12,6" Margin="6,0"/>
+<Button Name="Next" AutomationProperties.Name="เพลงถัดไป" Content="▶|" ToolTip="ถัดไป" Padding="10,7"/><Button Name="Stop" AutomationProperties.Name="หยุดเล่น" Content="■" Margin="6,0,0,0" ToolTip="หยุด"/>
 </StackPanel>
-<DockPanel><TextBlock Text="เสียงหลัก" Style="{StaticResource Sub}"/><TextBlock DockPanel.Dock="Right" Name="VolumeText" Width="45" TextAlignment="Right"/><Slider Name="Volume" Margin="10,0,0,0" Maximum="100" Value="60"/></DockPanel>
+<DockPanel Name="VolumePanel"><TextBlock Text="เสียงหลัก" Style="{StaticResource Sub}"/><TextBlock DockPanel.Dock="Right" Name="VolumeText" Width="45" TextAlignment="Right"/><Slider Name="Volume" AutomationProperties.Name="เสียงหลัก" Margin="10,0,0,0" Maximum="100" Value="60"/></DockPanel>
 </StackPanel></Grid>
 </Border>
-<Border Name="Rack" Grid.Column="2" Margin="10,0,0,0" Style="{StaticResource Panel}" Padding="14,12">
-<Viewbox Name="RackFit" Stretch="Uniform" StretchDirection="DownOnly" VerticalAlignment="Top">
-<StackPanel Name="RackContent" Width="256">
-<DockPanel Margin="0,0,0,8">
- <Button Name="Compare" DockPanel.Dock="Right" Content="เทียบเสียง" Padding="7,4" ToolTip="ข้ามเบส ความอิ่ม EQ และการปรับความดังอัตโนมัติ"/>
- <Button Name="Reset" DockPanel.Dock="Right" Content="รีเซ็ต" Margin="0,0,5,0" Padding="7,4" ToolTip="คืนค่าตั้งต้นของลำโพงที่เลือก"/>
- <TextBlock Style="{StaticResource Head}" Text="ปรับเสียง"/>
-</DockPanel>
-<ComboBox Name="Profile" Margin="0,0,0,10"/>
-<UniformGrid Name="RackTabs" Rows="1" Margin="0,0,0,9">
- <Button Name="BassTab" Content="เบส" Padding="3,4"/>
- <Button Name="LevelsTab" Content="ระดับ / EQ" Margin="4,0,0,0" Padding="3,4"/>
- <Button Name="VideoTab" Content="ภาพ" Margin="4,0,0,0" Padding="3,4"/>
-</UniformGrid>
-<StackPanel Name="BassPage">
- <DockPanel Margin="0,0,0,5"><TextBlock Name="BassFrequency" DockPanel.Dock="Right" Foreground="{StaticResource Mint}"/>
-  <TextBlock Text="ลักษณะเบส" Style="{StaticResource Sub}"/></DockPanel>
- <StackPanel Name="BassControls">
-  <UniformGrid Rows="1"><Button Name="Auto" Content="อัตโนมัติ" Padding="2,5" ToolTip="ปรับทั้งความถี่และน้ำหนักเบสตามเพลง"/><Button Name="Soft" Content="นุ่มลึก" Margin="4,0" Padding="2,5"/><Button Name="Punch" Content="กระแทก" Padding="2,5"/></UniformGrid>
-  <StackPanel Name="BassSettings"/><StackPanel Name="AutoBassSettings"/>
-  <UniformGrid Rows="1" Margin="0,2,0,0"><Button Name="Flat" Content="0 dB" Padding="2,4"/><Button Name="Full" Content="+6 dB" Margin="4,0" Padding="2,4"/><Button Name="Heavy" Content="+9 dB" Padding="2,4"/></UniformGrid>
- </StackPanel>
- <TextBlock Name="BassHint" Style="{StaticResource Sub}" Margin="0,6,0,1"/>
- <StackPanel Name="LowCutSettings">
-  <CheckBox Name="CutOn" Content="กรองเสียงต่ำ  ·  Low Cut" Margin="0,8,0,0"/>
-  <StackPanel Name="CutSettings"/>
- </StackPanel>
-</StackPanel>
-<StackPanel Name="LevelsPage">
- <StackPanel Name="AutoControls">
-  <StackPanel Name="LevelSettings"/>
-  <StackPanel Name="EqSettings"/>
- </StackPanel>
- <StackPanel Name="TrimSettings"/>
- <TextBlock Name="LevelHint" TextWrapping="Wrap" Style="{StaticResource Sub}" Margin="0,7,0,0"/>
-</StackPanel>
-<StackPanel Name="VideoPage">
- <CheckBox Name="ShowVideo" Content="แสดงภาพ MP4" IsChecked="True" Margin="0,5,0,5"/>
- <StackPanel Name="SyncSettings"/>
- <TextBlock Style="{StaticResource Sub}" Text="ค่าบวกเร่งภาพให้เร็วขึ้น ค่าลบหน่วงภาพ" TextWrapping="Wrap" Margin="0,8,0,0"/>
-</StackPanel>
-</StackPanel>
-</Viewbox></Border>
 </Grid>
-<DockPanel Grid.Row="3" Margin="2,6,2,0">
+<Border Name="Rack" Grid.Column="1" Style="{StaticResource Panel}" Padding="12,9">
+<DockPanel>
+<DockPanel DockPanel.Dock="Bottom" Name="VideoPage"><CheckBox Name="ShowVideo" Content="แสดงภาพ MP4" Margin="0,0,15,0"/><StackPanel Name="SyncSettings"/></DockPanel>
+<Grid>
+<StackPanel Name="MoviePanel" Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="530" Margin="16">
+ <Path Stroke="{StaticResource Mint}" StrokeThickness="2.5" StrokeLineJoin="Round" HorizontalAlignment="Center"
+  Data="M4,2 H56 Q60,2 60,6 V36 Q60,40 56,40 H4 Q0,40 0,36 V6 Q0,2 4,2 Z M24,12 L39,21 24,30 Z M19,47 H41"/>
+ <TextBlock Name="MovieTitle" Text="โหมดดูหนัง" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource Mint}" TextAlignment="Center" Margin="0,16,0,6"/>
+ <TextBlock Name="MovieHelp" FontSize="16" TextAlignment="Center" TextWrapping="Wrap" LineHeight="26"/>
+ <TextBlock Name="MovieHint" TextAlignment="Center" TextWrapping="Wrap" Style="{StaticResource Sub}" Margin="0,8,0,18"/>
+ <Button Name="ResumeFilter" HorizontalAlignment="Center" Content="เปิดตัวกรอง" Padding="22,9" Background="{StaticResource Mint}" Foreground="#09251F"/>
+ <TextBlock Text="กด × เพื่อซ่อนหน้าต่าง  ·  คลิกขวาที่ไอคอนข้างนาฬิกาเพื่อออก" Style="{StaticResource Sub}" HorizontalAlignment="Center" Margin="0,20,0,0"/>
+</StackPanel>
+<Grid Name="RackContent">
+<Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+<Border Background="#0A121A" BorderBrush="#354454" BorderThickness="1" CornerRadius="9" Padding="10,4" ToolTip="เส้นเขียวแสดงผลของปุ่มหมุน 4 ตัว • แท่งฟ้าแสดงการปรับ EQ แต่ละย่าน ชี้เพื่อดูค่า dB • ไม่รวมการลดเสียงร้องและความดัง">
+<DockPanel>
+<DockPanel DockPanel.Dock="Top"><TextBlock Name="BassFrequency" DockPanel.Dock="Right" Foreground="{StaticResource Mint}"/>
+<TextBlock Name="GraphTitle" Focusable="True" KeyboardNavigation.IsTabStop="True" FocusVisualStyle="{StaticResource FocusRing}"
+ AutomationProperties.HelpText="ใช้ลูกศรซ้ายขวาเลือกย่านความถี่ กด Home หรือ End เพื่อไปย่านแรกหรือสุดท้าย" Style="{StaticResource Sub}"/></DockPanel>
+<Grid DockPanel.Dock="Bottom" TextElement.FontSize="11" TextElement.Foreground="#B3C6D4">
+<Grid.ColumnDefinitions><ColumnDefinition Width="85*"/><ColumnDefinition Width="64*"/><ColumnDefinition Width="85*"/><ColumnDefinition Width="64*"/><ColumnDefinition Width="64*"/><ColumnDefinition Width="65*"/><ColumnDefinition Width="85*"/><ColumnDefinition Width="64*"/><ColumnDefinition Width="64*"/></Grid.ColumnDefinitions>
+<TextBlock Text="20 Hz"/><TextBlock Grid.Column="1" Text="50" Margin="-6,0,0,0"/><TextBlock Grid.Column="2" Text="100" Margin="-9,0,0,0"/><TextBlock Grid.Column="3" Text="250" Margin="-9,0,0,0"/><TextBlock Grid.Column="4" Text="500" Margin="-9,0,0,0"/><TextBlock Grid.Column="5" Text="1k" Margin="-5,0,0,0"/><TextBlock Grid.Column="6" Text="2k" Margin="-5,0,0,0"/><TextBlock Grid.Column="7" Text="5k" Margin="-5,0,0,0"/><TextBlock Grid.Column="8" Text="10k" Margin="-8,0,0,0"/><TextBlock Grid.Column="8" Text="20k" HorizontalAlignment="Right"/></Grid>
+<Viewbox Stretch="Fill"><Canvas Width="640" Height="80" ClipToBounds="True">
+<Path Stroke="#253644" Data="M0,10 H640 M0,70 H640 M85,0 V80 M149,0 V80 M234,0 V80 M298,0 V80 M362,0 V80 M427,0 V80 M512,0 V80 M576,0 V80"/>
+<Path Stroke="#50616E" Data="M0,40 H640"/>
+<Polyline Name="Ceiling" Stroke="#FFC18B" StrokeThickness="2" StrokeDashArray="3 3" IsHitTestVisible="False"/>
+<Polyline Name="Curve" Stroke="{StaticResource Mint}" StrokeThickness="2.5" IsHitTestVisible="False"/>
+<Canvas Name="EqBands" Width="640" Height="80" Opacity="0.9"/>
+</Canvas></Viewbox></DockPanel></Border>
+<Grid Grid.Row="1" Name="BassControls" Margin="0,6">
+<Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="1.15*"/></Grid.ColumnDefinitions>
+<StackPanel Margin="0,0,8,0">
+<DockPanel Height="25">
+ <CheckBox Name="Rhythm" DockPanel.Dock="Right" Content="ปรับเบสตามจังหวะ" Margin="0,0,10,0" Foreground="{StaticResource Mint}" FontSize="13"
+          ToolTipService.ShowOnDisabled="True" ToolTip="ใช้กับ Auto และเพดานมากกว่า 0 dB • เปิดครั้งแรก Live จะพักเสียง 400 ms • ปิดแล้วหยุดและเชื่อมต่อใหม่เพื่อลดดีเลย์"/>
+ <TextBlock Text="Preset เบส" Style="{StaticResource Sub}"/>
+</DockPanel>
+<UniformGrid Rows="1" Height="32"><Button Name="Auto" Content="Auto" Padding="2" ToolTip="ปรับเบสอัตโนมัติตามเพลง"/><Button Name="Soft" Content="นุ่มลึก" Margin="4,0" Padding="2"/><Button Name="Punch" Content="กระแทก" Padding="2"/></UniformGrid></StackPanel>
+<StackPanel Grid.Column="1"><DockPanel Height="25">
+ <TextBlock Name="RhythmState" DockPanel.Dock="Right" Foreground="{StaticResource Mint}" FontSize="13"/>
+ <TextBlock Name="BassHint" Style="{StaticResource Sub}"/>
+</DockPanel>
+<UniformGrid Rows="1" Height="32"><Button Name="Flat" Padding="2"/><Button Name="Light" Content="+3 dB" Margin="4,0" Padding="2"/><Button Name="Full" Content="+6 dB" Padding="2"/><Button Name="Heavy" Content="+9 dB" Margin="4,0,0,0" Padding="2"/></UniformGrid>
+</StackPanel></Grid>
+<Border Grid.Row="2" Background="#202B38" CornerRadius="10" Padding="0,6">
+<UniformGrid Rows="1">
+<StackPanel Name="CutSettings"/>
+<StackPanel Name="BassStrip"><StackPanel Name="AutoBassSettings"/><StackPanel Name="BassSettings"/><StackPanel Name="BassHzEdit"/>
+<TextBlock Name="AutoHz" Text="ปรับ Hz ตามเพลง" Height="30" Style="{StaticResource Sub}" TextAlignment="Center"/></StackPanel>
+<StackPanel Name="Warmth"/><StackPanel Name="Clarity"/>
+</UniformGrid></Border>
+<Border Grid.Row="3" Background="#302920" BorderBrush="#705235" BorderThickness="1" CornerRadius="9" Padding="10,6" Margin="0,6,0,0">
+<DockPanel><Button Name="ClearVoice" DockPanel.Dock="Right" Background="#FFC18B" Foreground="#271B0B" Padding="10,4"/>
+<TextBlock Name="AppliedClarity" DockPanel.Dock="Right" Margin="8,0,16,0" Foreground="#FFCA84" FontWeight="Bold"/>
+<TextBlock Name="ClarityState" FontWeight="SemiBold"/></DockPanel></Border>
+<Grid Grid.Row="4">
+<Grid.ColumnDefinitions><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="1.1*"/></Grid.ColumnDefinitions>
+<StackPanel Name="LevelSettings" Margin="0,0,12,0"/>
+<StackPanel Name="EqSettings" Grid.Column="1" Margin="0,0,12,0" ToolTip="ปรับสมดุลอัตโนมัติ 20 Hz ถึง 20 kHz • 0% คือปิด EQ 31 ย่าน"/>
+<StackPanel Name="TrimSettings" Grid.Column="2" Margin="0,0,12,0"/>
+<StackPanel Name="VocalSettings" Grid.Column="3" ToolTip="0% คือปิด • ลดเสียงร้องที่อยู่ตรงกลางสเตอริโอ เครื่องดนตรีตรงกลางและเสียงโมโนจะเบาลงด้วย"/>
+</Grid>
+<StackPanel Grid.Row="5">
+<DockPanel Margin="0,4,0,0">
+<Button Name="SaveTone" DockPanel.Dock="Right" Content="ตั้งเป็นค่าเริ่มต้น" Padding="9,4"/>
+<Button Name="Reset" DockPanel.Dock="Right" Content="คืนค่า" Margin="0,0,6,0" Padding="8,4"/>
+<Button Name="Compare" DockPanel.Dock="Right" Content="เทียบเสียง" Margin="0,0,6,0" Padding="8,4"/>
+<CheckBox Name="CutOn" Content="Low Cut" ToolTip="กรองความถี่ต่ำกว่าจุดที่ตั้งไว้" Margin="0,0,12,0"/>
+<TextBlock Name="LevelHint" Style="{StaticResource Sub}"/>
+</DockPanel></StackPanel>
+</Grid></Grid></DockPanel></Border></Grid>
+<DockPanel Grid.Row="3" Name="Footer" Margin="2,1,2,4">
 <CheckBox Name="Repeat" DockPanel.Dock="Right" Content="วนคิว" Margin="12,0,0,0"/>
 <TextBlock Name="Mode" Foreground="{StaticResource Mint}" Text="●  พร้อม" Margin="0,0,12,0"/>
 <TextBlock Name="Status" Style="{StaticResource Sub}" Text="เลือกไฟล์จากเครื่องหรือแฟลชไดรฟ์เพื่อเริ่มใช้งาน"/>

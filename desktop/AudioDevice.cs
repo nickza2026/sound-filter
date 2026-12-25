@@ -11,7 +11,7 @@ namespace SoundFilter {
         public readonly int Index;
         public readonly string Name,Id;
         public AudioDevice(int index,string name,string id){Index=index;Name=name;Id=id;}
-        public override string ToString(){return Name;}
+        public override string ToString(){return MainCapture?"CABLE Output · VB-Audio":Name;}
 
         [DllImport("winmm.dll")] static extern int waveOutMessage(IntPtr id,uint msg,IntPtr data,IntPtr size);
         [DllImport("winmm.dll")] static extern int waveInMessage(IntPtr id,uint msg,IntPtr data,IntPtr size);
